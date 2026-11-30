@@ -157,23 +157,20 @@ $u = $userStmt->get_result()->fetch_assoc();
 <div class="row g-4">
     <div class="col-12 col-lg-4">
         <div class="app-card p-4 text-center">
-            <img id="profilePhotoPreview" src="<?php echo e(!empty($u['foto']) ? $u['foto'] : BASE_URL . '/assets/images/default.jpg'); ?>" alt="Foto Profil" class="profile-photo-lg mb-3">
+            <form id="profilePhotoForm" method="post" action="dashboard.php?p=profile" enctype="multipart/form-data" class="d-inline-block">
+                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
+                <input type="hidden" name="profile_action" value="update_photo">
+                <div class="profile-photo-wrap mb-3">
+                    <img id="profilePhotoPreview" src="<?php echo e(resolve_user_photo($u['foto'] ?? null)); ?>" alt="Foto Profil" class="profile-photo-lg">
+                    <label for="prof-foto" class="profile-photo-edit-btn" title="Ubah Foto Profil" aria-label="Ubah Foto Profil">
+                        <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                    </label>
+                    <input type="file" class="d-none" id="prof-foto" name="foto" accept="image/jpeg,image/png,image/webp,image/gif">
+                </div>
+            </form>
             <h2 class="h5 fw-bold mb-1"><?php echo e($u['nama_lengkap']); ?></h2>
             <p class="text-muted small mb-2">@<?php echo e($u['username']); ?></p>
             <span class="badge bg-primary"><?php echo e(level_label((int) $u['level'])); ?></span>
-
-            <form method="post" action="dashboard.php?p=profile" enctype="multipart/form-data" class="mt-3 text-start">
-                <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
-                <input type="hidden" name="profile_action" value="update_photo">
-                <label for="prof-foto" class="form-label small fw-semibold mb-1">Ubah Foto Profil</label>
-                <input type="file" class="form-control form-control-sm mb-2" id="prof-foto" name="foto" accept="image/jpeg,image/png,image/webp,image/gif" required>
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-camera me-1"></i>Simpan Foto
-                    </button>
-                </div>
-                <div class="form-text" style="font-size: 0.72rem;">Format: JPG, PNG, WEBP, GIF. Maks. 2 MB.</div>
-            </form>
 
             <hr class="my-3">
             <div class="text-start small">
@@ -249,5 +246,6 @@ document.getElementById('prof-foto')?.addEventListener('change', function (e) {
     if (preview) {
         preview.src = URL.createObjectURL(file);
     }
+    document.getElementById('profilePhotoForm')?.submit();
 });
 </script>

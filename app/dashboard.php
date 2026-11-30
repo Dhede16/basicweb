@@ -16,7 +16,7 @@ $get = [
     'nim'   => $_SESSION['nim'] ?? '-',
     'nama'  => $_SESSION['nama'] ?? $username,
     'email' => $_SESSION['email'] ?? '-',
-    'foto'  => $_SESSION['foto'] ?? BASE_URL . '/assets/images/default.jpg',
+    'foto'  => resolve_user_photo($_SESSION['foto'] ?? null),
 ];
 
 $profileStmt = $connect->prepare('SELECT id, username, level, nim, nama_lengkap, email, foto FROM `user` WHERE username = ? AND aktif = 1 AND hapus = 0 LIMIT 1');
@@ -30,7 +30,7 @@ if ($profileStmt) {
         $get['nim']   = $row['nim'];
         $get['nama']  = $row['nama_lengkap'];
         $get['email'] = $row['email'];
-        $get['foto']  = !empty($row['foto']) ? $row['foto'] : BASE_URL . '/assets/images/default.jpg';
+        $get['foto']  = resolve_user_photo($row['foto'] ?? null);
 
         $_SESSION['user_id'] = $get['id'];
         $_SESSION['level']   = $get['level'];
@@ -152,7 +152,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/dashboard.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/assets/css/dashboard.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/dashboard.css'); ?>">
 </head>
 <body>
 <div class="app-layout">

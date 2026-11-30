@@ -127,3 +127,37 @@ function format_rupiah(float|int|string $amount): string
 {
     return 'Rp ' . number_format((float) $amount, 0, ',', '.');
 }
+
+/**
+ * Resolve path foto profil user dengan fallback ke foto default jika file tidak ditemukan.
+ */
+function resolve_user_photo(?string $fotoPath): string
+{
+    $defaultUrl = BASE_URL . '/assets/images/default.jpg';
+    $fotoPath   = trim((string) $fotoPath);
+
+    if ($fotoPath === '') {
+        return $defaultUrl;
+    }
+
+    if (preg_match('#^https?://#i', $fotoPath)) {
+        return $fotoPath;
+    }
+
+    $appRoot  = dirname(__DIR__);
+    $relative = ltrim(str_replace('\\', '/', $fotoPath), '/');
+    while (str_starts_with($relative, '../')) {
+        $relative = substr($relative, 3);
+    }
+
+    if ($relative !== '' && is_file($appRoot . '/' . $relative)) {
+        return BASE_URL . '/' . $relative;
+    }
+
+    $basename = basename($relative);
+    if ($basename !== '' && is_file($appRoot . '/assets/images/profiles/' . $basename)) {
+        return BASE_URL . '/assets/images/profiles/' . rawurlencode($basename);
+    }
+
+    return $defaultUrl;
+}
