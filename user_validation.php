@@ -33,9 +33,23 @@
             exit;
         }
 
-        $check = $connect->prepare('SELECT id FROM `user` WHERE username = ? OR nim = ? OR email = ?');
-        $check->bind_param('sss', $username, $nim, $email);
-        $check->execute();
+        $check = $connect->prepare(
+            'SELECT id FROM `user` WHERE username = ? OR nim = ? OR email = ?
+             UNION ALL
+             SELECT id FROM `registrasi` WHERE username = ? OR nim = ? OR email = ?
+             LIMIT 1'
+        );
+        if (!$check) {
+            error_log('Gagal menyiapkan pemeriksaan data registrasi: ' . $connect->error);
+            header('Location: public/index.php?status=error&msg=' . urlencode('Registrasi gagal diproses. Silakan coba kembali.'));
+            exit;
+        }
+        $check->bind_param('ssssss', $username, $nim, $email, $username, $nim, $email);
+        if (!$check->execute()) {
+            error_log('Gagal memeriksa duplikasi data registrasi: ' . $check->error);
+            header('Location: public/index.php?status=error&msg=' . urlencode('Registrasi gagal diproses. Silakan coba kembali.'));
+            exit;
+        }
         $existing = $check->get_result();
 
         if ($existing->num_rows > 0) {
@@ -43,13 +57,18 @@
             exit;
         }
 
-        $default_level = 1;
-        $insert = $connect->prepare('INSERT INTO `user` (level, username, nama_lengkap, nim, no_hp, email, jenis_kelamin, alamat, password) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $insert->bind_param('issssssss', $default_level, $username, $nama, $nim, $no_hp, $email, $gender, $alamat, $password);
+        $insert = $connect->prepare('INSERT INTO `registrasi` (username, nama_lengkap, nim, no_hp, email, jenis_kelamin, alamat, password) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+        if (!$insert) {
+            error_log('Gagal menyiapkan penyimpanan registrasi: ' . $connect->error);
+            header('Location: public/index.php?status=error&msg=' . urlencode('Registrasi gagal disimpan ke database.'));
+            exit;
+        }
+        $insert->bind_param('ssssssss', $username, $nama, $nim, $no_hp, $email, $gender, $alamat, $password);
 
         if ($insert->execute()) {
-            header('Location: public/index.php?status=success&msg=' . urlencode('Registrasi berhasil. Silakan login!'));
+            header('Location: public/index.php?status=success&msg=' . urlencode('Registrasi berhasil. Akun menunggu verifikasi admin.'));
         } else {
+            error_log('Gagal menyimpan registrasi: ' . $insert->error);
             header('Location: public/index.php?status=error&msg=' . urlencode('Registrasi gagal disimpan ke database.'));
         }
         exit;
@@ -71,14 +90,14 @@
             exit;
         }
 
-        $login = $connect->prepare('SELECT id, level, username, password FROM `user` WHERE level = ? AND username = ?');
+        $login = $connect->prepare('SELECT id, level, username, password FROM `user` WHERE level = ? AND username = ? AND aktif = 1 AND hapus = 0');
         $login->bind_param('is', $level, $username);
         $login->execute();
         $result = $login->get_result();
         $row = $result->fetch_assoc();
 
         // Process the result set
-        if ($row && $row['password'] === $password) {
+        if ($row && hash_equals($row['password'], $password)) {
             // data ada - login sukses
             $_SESSION['username'] = $username;
             $_SESSION['level'] = $row['level'];
@@ -87,19 +106,9 @@
             exit;
         } else {
             // data tidak ada - login gagal
-            header('Location: public/index.php?status=error&msg=' . urlencode('Username atau password salah!'));
+            header('Location: public/index.php?status=error&msg=' . urlencode('Username atau password salah atau akun belum diverifikasi!'));
             exit;
         }
     }
 
-    if ($result -> num_rows > 0) {
-
-        $_SESSION['username']= $username;
-        $_SESSION['level']= $level;
-
-        echo "<meta http-equiv='refresh' content='0; url=dashboard.php'>";
-    } else {
-        echo "<meta http-equiv='refresh' content='0; url=public/index.php'>";
-        echo "<script>alert('Anda Gagal Login!');</script>";
-    }
 ?>

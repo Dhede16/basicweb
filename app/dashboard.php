@@ -8,173 +8,218 @@
       exit;
   }
 
+  // Fungsi kecil untuk mencegah XSS saat menampilkan data
+  function e($text) {
+      return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+  }
+
   $get = [
-    'user' => $_SESSION['username'] ?? '',
+    'user'  => $_SESSION['username'] ?? '',
     'level' => $_SESSION['level'] ?? '',
-    'nim' => $_SESSION['nim'] ?? '',
-    'nama' => $_SESSION['nama'] ?? '',
+    'nim'   => $_SESSION['nim'] ?? '',
+    'nama'  => $_SESSION['nama'] ?? '',
     'email' => $_SESSION['email'] ?? '',
-    'foto' => $_SESSION['foto'] ?? ''
+    'foto'  => $_SESSION['foto'] ?? ''
   ];
+
+  // Ambil data profil terbaru dari database
+  $username = $_SESSION['username'];
+  $level    = (int) ($_SESSION['level'] ?? 0);
+  $profile  = $connect->prepare('SELECT username, level, nim, nama_lengkap, email, foto FROM `user` WHERE level = ? AND username = ?');
+  $profile->bind_param('is', $level, $username);
+  $profile->execute();
+  $result = $profile->get_result();
+
+  if ($row = $result->fetch_assoc()) {
+      $get['user']  = $row['username'];
+      $get['level'] = $row['level'];
+      $get['nim']   = $row['nim'];
+      $get['nama']  = $row['nama_lengkap'];
+      $get['email'] = $row['email'];
+      $get['foto']  = $row['foto'];
+  }
+
+  if (empty($get['foto'])) {
+      $get['foto'] = '../assets/images/default.jpg';
+  }
+
+  // Halaman yang diminta (hanya huruf, angka, underscore)
+  $p = $_GET['p'] ?? '';
 
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
-  <title>Sistem Inventory Perusahaan </title>
+  <title>Dashboard | Sistem Inventory PT Adalah Pokoknya</title>
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
   <style>
-  .fakeimg {
-    height: 200px;
-    background: #aaa;
-  }
+    body { background-color: #f4f6f9; }
+
+    /* Header perusahaan */
+    .company-header { background: #fff; border-bottom: 3px solid #0d6efd; }
+    .company-header img { object-fit: contain; }
+
+    /* Foto profil bulat */
+    .profile-photo {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border: 4px solid #e9ecef;
+    }
+
+    .card { border: none; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
   </style>
-
 </head>
-<body class="container">
+<body class="d-flex flex-column min-vh-100">
 
-<!-- Benner -->
-<div class="p-5 bg-white text-black text-center">
-  <div class="row">
-    <div class="col-sm-2 text-end"> 
-      <img src="../assets/images/pertamina.png" alt="Logo" width="150px" height="150px"> 
-    </div>
-    
-    <div class="col-sm-7">
-      <h2>PT Adalah Pokoknya</h2>
-      <h5>Jl. Ciptomangun Kusumo no 23</h5>
-      <h5>Telp. 085651371755, fax. 087678765454, email. prabowo99@gmail.com</h5>
-      <br>
-      <h5>yaa mau gimana lagi sod</h5>
-    </div>
-    
-    <div class="col-sm-3">
-      <img src="../assets/images/maskot.jpg" alt="Logo" width="150px" height="150px">
+<!-- Header perusahaan -->
+<header class="company-header py-3">
+  <div class="container">
+    <div class="row align-items-center text-center text-md-start">
+      <div class="col-md-2 text-center">
+        <img src="../assets/images/pertamina.png" alt="Logo Perusahaan" height="100">
+      </div>
+
+      <div class="col-md-8">
+        <h3 class="fw-bold mb-1">PT Adalah Pokoknya</h3>
+        <p class="mb-0 text-muted">Jl. Ciptomangun Kusumo No. 23</p>
+        <p class="mb-0 text-muted small">
+          Telp. 085651371755 &bull; Fax. 087678765454 &bull; Email: prabowo99@gmail.com
+        </p>
+      </div>
+
+      <div class="col-md-2 text-center">
+        <img src="../assets/images/maskot.jpg" alt="Maskot" height="100" class="rounded">
+      </div>
     </div>
   </div>
-</div>
-<!-- Benner --> 
-
+</header>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-sm bg-dark navbar-dark">
-  <div class="container-fluid">
-    <ul class="navbar-nav">
-      <li class="nav-item">
-        <a class="nav-link active" href="dashboard.php">Home</a>
-      </li>
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Master Data</a>
-        <ul class="dropdown-menu">
-          <li><a class="dropdown-item" href="dashboard.php?p=user_verification">Verifikasi User</a></li>
-          <li><a class="dropdown-item" href="#">Supplier</a></li>
-          <li><a class="dropdown-item" href="#">Customer</a></li>
-          <li><a class="dropdown-item" href="#">User</a></li>
-        </ul>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">Transaksi</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link disabled" href="#">View</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link disabled" href="#">Laporan</a>
-      </li>
-    </ul>
+<nav class="navbar navbar-expand-md bg-dark navbar-dark sticky-top shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="dashboard.php"><i class="bi bi-box-seam me-1"></i> Inventory</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuUtama">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuUtama">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link <?php echo $p === '' ? 'active' : ''; ?>" href="dashboard.php">
+            <i class="bi bi-house-door"></i> Home
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-people"></i> Manajemen User
+          </a>
+          <ul class="dropdown-menu">
+            <?php if (in_array($level, [2, 3], true)): ?>
+              <li><a class="dropdown-item" href="dashboard.php?p=user_verification">Verifikasi User</a></li>
+            <?php endif; ?>
+            <li><a class="dropdown-item" href="#">Supplier</a></li>
+            <li><a class="dropdown-item" href="#">Customer</a></li>
+            <li><a class="dropdown-item" href="#">User</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-database"></i> Manajemen Data
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#">Kategori Barang</a></li>
+            <li><a class="dropdown-item" href="#">Data Barang</a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link disabled" href="#"><i class="bi bi-eye"></i> View</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link disabled" href="#"><i class="bi bi-file-earmark-text"></i> Laporan</a>
+        </li>
+      </ul>
+
+      <span class="navbar-text me-3 small">
+        <i class="bi bi-person-circle"></i> <?php echo e($get['user']); ?>
+      </span>
+      <a href="../public/index.php" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </div>
   </div>
 </nav>
-<!-- Navbar -->
 
-<div class="container mt-5">
+<!-- Konten -->
+<main class="container my-4 flex-grow-1">
   <div class="row g-4">
-    <!-- Side bar -->
 
-    <?php
-      $username = $_SESSION['username'] ?? '';
-      $level = $_SESSION['level'] ?? 0;
-      $profile = $connect->prepare('SELECT username, level, nim, nama_lengkap, email FROM `user` WHERE level = ? AND username = ?');
-      $profile->bind_param('is', $level, $username);
-      $profile->execute();
-      $result = $profile->get_result();
+    <!-- Sidebar profil -->
+    <aside class="col-md-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <img src="<?php echo e($get['foto']); ?>" alt="Foto profil" class="profile-photo rounded-circle mb-3">
+          <h5 class="mb-0"><?php echo e($get['nama']); ?></h5>
+          <p class="text-muted"><?php echo e($get['user']); ?></p>
+          <span class="badge bg-primary">Level <?php echo e($get['level']); ?></span>
+        </div>
 
-      if ($row = $result->fetch_assoc()) {
-          $get['user'] = $row['username'];
-          $get['level'] = $row['level'];
-          $get['nim'] = $row['nim'];
-          $get['nama'] = $row['nama_lengkap'];
-          $get['email'] = $row['email'];
-          $get['foto'] = $row['foto'] ?? '../assets/images/default.jpg';
-      }
-    ?>
-    <aside class="col-sm-4">
-      <h2>Profile User</h2>
-      <hr>
-      <div> <img src = "<?php echo $get['foto']; ?>" alt="foto" width="300px" height="300px" ></div>
-      <hr>
-      <div>
-        <p>User : <?php echo $get['user']; ?></p>
-        <p>Level : <?php echo $get['level']; ?></p>
-        <p>NIM : <?php echo $get['nim']; ?></p>
-        <p>Nama : <?php echo $get['nama']; ?></p>
-        <p>Email : <?php echo $get['email']; ?></p>
-      <hr>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <small class="text-muted d-block">NIM</small>
+            <?php echo e($get['nim']); ?>
+          </li>
+          <li class="list-group-item">
+            <small class="text-muted d-block">Email</small>
+            <?php echo e($get['email']); ?>
+          </li>
+        </ul>
       </div>
-      <a href="../public/index.php" class="btn btn-danger mt-3">Logout</a>
     </aside>
 
-    <!-- Main content -->
-    <div class="col-sm-8">
-      <?php 
-        $pages_dir = 'pages';
-        $p = $_GET['p'] ?? $_GET['P'] ?? '';
+    <!-- Konten utama -->
+    <section class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <?php
+            $pages_dir = __DIR__ . '/pages';
 
-        if (!empty($p)) {
-          if (is_dir($pages_dir)) {
-            $pages = scandir($pages_dir, 0);
-            unset($pages[0], $pages[1]);
-            if (in_array($p . '.php', $pages)) {
-              include($pages_dir . '/' . $p . '.php');
-            } elseif (file_exists('../' . $p . '.php')) {
-              include('../' . $p . '.php');
-            } elseif (file_exists($p . '.php')) {
-              include($p . '.php');
+            if ($p === '') {
+              // Halaman awal
+              if (file_exists(__DIR__ . '/home.php')) {
+                include __DIR__ . '/home.php';
+              } else {
+                echo '<h4>Selamat Datang, ' . e($get['nama']) . '</h4>';
+                echo '<p class="text-muted mb-0">Selamat datang di Sistem Inventory PT Adalah Pokoknya.</p>';
+              }
+            } elseif (preg_match('/^[a-zA-Z0-9_]+$/', $p) && file_exists($pages_dir . '/' . $p . '.php')) {
+              // Hanya file di folder pages yang boleh di-include
+              include $pages_dir . '/' . $p . '.php';
             } else {
-              echo "<p>Halaman tidak ditemukan</p>";
+              echo '<div class="alert alert-warning mb-0">Halaman tidak ditemukan.</div>';
             }
-          } else {
-            if (file_exists($p . '.php')) {
-              include($p . '.php');
-            } elseif (file_exists('../' . $p . '.php')) {
-              include('../' . $p . '.php');
-            } else {
-              echo "<p>Halaman tidak ditemukan</p>";
-            }
-          }
-        } else {
-          if (file_exists('home.php')) {
-            include('home.php');
-          } else {
-            echo "<h2>Selamat Datang</h2><p>Selamat Datang di Aplikasi Inventory</p>";
-          }
-        }
-      ?>
-    </div>
-    <!-- Main content -->
+          ?>
+        </div>
+      </div>
+    </section>
+
   </div>
-</div>
+</main>
 
 <!-- Footer -->
+<footer class="bg-dark text-white text-center py-3 mt-auto">
+  <small>&copy; <?php echo date('Y'); ?> PT Adalah Pokoknya. Seluruh hak cipta dilindungi.</small>
+</footer>
 
-<div class="mt-5 p-4 bg-dark text-white text-center">
-  <p>Footer</p>
-</div>
-<!-- Footer -->
 </body>
 </html>
