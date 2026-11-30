@@ -104,27 +104,21 @@ if (isset($_POST['action']) && $_POST['action'] === 'register') {
 
 // Login handler
 if (isset($_POST['submit'])) {
-    if (empty($_POST['role']) || empty($_POST['user']) || empty($_POST['psw'])) {
-        header('Location: ../../public/index.php?status=warning&msg=' . urlencode('Semua field harus diisi!'));
+    if (empty($_POST['user']) || empty($_POST['psw'])) {
+        header('Location: ../../public/index.php?status=warning&msg=' . urlencode('Username dan password harus diisi!'));
         exit;
     }
 
-    $level    = filter_var($_POST['role'], FILTER_VALIDATE_INT);
     $username = trim($_POST['user']);
     $password = $_POST['psw'];
 
-    if (!in_array($level, [1, 2, 3], true)) {
-        header('Location: ../../public/index.php?status=warning&msg=' . urlencode('Level akses tidak valid!'));
-        exit;
-    }
-
-    $login = $connect->prepare('SELECT id, level, username, nama_lengkap, nim, email, foto, password FROM `user` WHERE level = ? AND username = ? AND aktif = 1 AND hapus = 0 LIMIT 1');
+    $login = $connect->prepare('SELECT id, level, username, nama_lengkap, nim, email, foto, password FROM `user` WHERE username = ? AND aktif = 1 AND hapus = 0 LIMIT 1');
     if (!$login) {
         error_log('Gagal menyiapkan query login: ' . $connect->error);
         header('Location: ../../public/index.php?status=error&msg=' . urlencode('Terjadi kesalahan sistem. Silakan coba kembali.'));
         exit;
     }
-    $login->bind_param('is', $level, $username);
+    $login->bind_param('s', $username);
     $login->execute();
     $result = $login->get_result();
     $row    = $result->fetch_assoc();
@@ -159,7 +153,7 @@ if (isset($_POST['submit'])) {
         exit;
     }
 
-    header('Location: ../../public/index.php?status=error&msg=' . urlencode('Username, password, atau level akses salah / akun belum diverifikasi!'));
+    header('Location: ../../public/index.php?status=error&msg=' . urlencode('Username atau password salah / akun belum diverifikasi!'));
     exit;
 }
 

@@ -83,7 +83,7 @@ $alertInfo = $alertMap[$status] ?? null;
         <section class="auth-form-pane" aria-labelledby="login-title">
             <div class="auth-heading">
                 <h1 id="login-title">Selamat Datang Kembali</h1>
-                <p>Silakan pilih level akses dan masuk menggunakan akun Anda.</p>
+                <p>Silakan masuk menggunakan username dan password Anda.</p>
             </div>
 
             <?php if ($alertInfo && $msg !== ''): ?>
@@ -94,32 +94,6 @@ $alertInfo = $alertMap[$status] ?? null;
             <?php endif; ?>
 
             <form action="../app/controllers/AuthController.php" method="post" id="loginForm" novalidate>
-                <fieldset class="role-fieldset">
-                    <legend>Level Akses <span class="req" aria-hidden="true">*</span></legend>
-                    <div class="role-grid">
-                        <div class="role-option">
-                            <input type="radio" id="role-user" name="role" value="1" required>
-                            <label for="role-user">
-                                <i class="bi bi-person" aria-hidden="true"></i>
-                                <span>User</span>
-                            </label>
-                        </div>
-                        <div class="role-option">
-                            <input type="radio" id="role-admin" name="role" value="2" checked required>
-                            <label for="role-admin">
-                                <i class="bi bi-shield-check" aria-hidden="true"></i>
-                                <span>Admin</span>
-                            </label>
-                        </div>
-                        <div class="role-option">
-                            <input type="radio" id="role-super" name="role" value="3" required>
-                            <label for="role-super">
-                                <i class="bi bi-stars" aria-hidden="true"></i>
-                                <span>Super Admin</span>
-                            </label>
-                        </div>
-                    </div>
-                </fieldset>
 
                 <div class="field">
                     <label for="uname">Username <span class="req" aria-hidden="true">*</span></label>
@@ -177,11 +151,6 @@ $alertInfo = $alertMap[$status] ?? null;
                     </button>
                 </div>
             </form>
-
-            <div class="demo-credentials">
-                <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1 text-primary" aria-hidden="true"></i>Kredensial Demo Siap Pakai</div>
-                <div>Admin: <code>admin</code> / <code>admin123</code> &bull; Super Admin: <code>superadmin</code> / <code>admin123</code> &bull; User: <code>budi</code> / <code>user123</code></div>
-            </div>
         </section>
     </main>
 
