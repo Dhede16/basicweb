@@ -35,6 +35,7 @@ if ($profileStmt) {
         $_SESSION['user_id'] = $get['id'];
         $_SESSION['level']   = $get['level'];
         $_SESSION['nama']    = $get['nama'];
+        $_SESSION['foto']    = $get['foto'];
         $level = $get['level'];
     }
 }
@@ -217,7 +218,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
                     <i class="bi bi-shield-check me-1"></i><?php echo e(level_label($level)); ?>
                 </span>
                 <a href="dashboard.php?p=profile" class="btn btn-light btn-sm border d-flex align-items-center gap-2">
-                    <i class="bi bi-person-circle"></i>
+                    <img src="<?php echo e($get['foto']); ?>" alt="Foto <?php echo e($get['nama']); ?>" width="22" height="22" class="rounded-circle object-fit-cover">
                     <span class="d-none d-sm-inline"><?php echo e($get['user']); ?></span>
                 </a>
                 <a href="controllers/AuthController.php?action=logout" class="btn btn-outline-danger btn-sm" title="Keluar dari sistem">
