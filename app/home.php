@@ -52,7 +52,7 @@ $recentTrxRes = $connect->query(
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h2 class="h4 fw-bold mb-1">Selamat Datang, <?php echo e($get['nama']); ?>!</h2>
-        <p class="text-muted mb-0 small">Ringkasan operasional inventory PT Adalah Pokoknya hari ini.</p>
+        <p class="text-muted mb-0 small">Ringkasan operasional inventory PT Pertamina hari ini.</p>
     </div>
     <div class="d-flex gap-2">
         <a href="dashboard.php?p=stock_transactions" class="btn btn-primary btn-sm">

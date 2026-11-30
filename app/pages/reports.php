@@ -123,7 +123,7 @@ $exportQuery = http_build_query([
 <!-- Tabel Laporan -->
 <div class="app-card">
     <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
-        <h3 class="h6 fw-bold mb-0" id="rep-table-title">Rincian Inventory PT Adalah Pokoknya</h3>
+        <h3 class="h6 fw-bold mb-0" id="rep-table-title">Rincian Inventory PT Pertamina</h3>
         <span class="text-muted small">Dicetak: <?php echo date('d/m/Y H:i'); ?></span>
     </div>
     <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="rep-table-title">

@@ -21,7 +21,7 @@ $alertInfo = $alertMap[$status] ?? null;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk | Sistem Inventory PT Adalah Pokoknya</title>
+    <title>Masuk | Sistem Inventory PT Pertamina</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,9 +34,9 @@ $alertInfo = $alertMap[$status] ?? null;
         <!-- Panel Branding Perusahaan -->
         <aside class="auth-brand">
             <div class="brand-header">
-                <img src="../assets/images/pertamina.png" alt="Logo PT Adalah Pokoknya" class="brand-logo-img">
+                <img src="../assets/images/pertamina.png" alt="Logo PT Pertamina" class="brand-logo-img">
                 <div>
-                    <p class="brand-title">PT Adalah Pokoknya</p>
+                    <p class="brand-title">PT Pertamina</p>
                     <p class="brand-subtitle">Enterprise Inventory System</p>
                 </div>
             </div>
@@ -75,7 +75,7 @@ $alertInfo = $alertMap[$status] ?? null;
             </ul>
 
             <div class="brand-footer">
-                &copy; <?php echo date('Y'); ?> PT Adalah Pokoknya &bull; Jl. Ciptomangun Kusumo No. 23
+                &copy; <?php echo date('Y'); ?> PT Pertamina &bull; Jl. Ciptomangun Kusumo No. 23
             </div>
         </aside>
 

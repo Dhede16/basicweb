@@ -1,6 +1,6 @@
 <?php
 /**
- * Helper global untuk aplikasi Sistem Inventory PT Adalah Pokoknya.
+ * Helper global untuk aplikasi Sistem Inventory PT Pertamina.
  */
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

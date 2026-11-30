@@ -1,5 +1,5 @@
 -- ==========================================================
--- Skema Database: Sistem Inventory PT Adalah Pokoknya
+-- Skema Database: Sistem Inventory PT Pertamina
 -- ==========================================================
 
 CREATE DATABASE IF NOT EXISTS `dbs3alatih`

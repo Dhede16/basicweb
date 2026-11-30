@@ -146,7 +146,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo e($pageTitle); ?> | Sistem Inventory PT Adalah Pokoknya</title>
+    <title><?php echo e($pageTitle); ?> | Sistem Inventory PT Pertamina</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -163,7 +163,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
                 <i class="bi bi-box-seam-fill"></i>
             </div>
             <div class="sidebar-brand-text">
-                <strong>PT Adalah Pokoknya</strong>
+                <strong>PT Pertamina</strong>
                 <span>Sistem Inventory</span>
             </div>
         </a>
@@ -180,7 +180,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
     <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="background-color: #0f172a; width: 270px;">
         <div class="offcanvas-header border-bottom border-secondary-subtle">
             <h5 class="offcanvas-title fs-6 fw-bold" id="mobileSidebarLabel">
-                <i class="bi bi-box-seam-fill text-primary me-2"></i>PT Adalah Pokoknya
+                <i class="bi bi-box-seam-fill text-primary me-2"></i>PT Pertamina
             </h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
         </div>
@@ -233,7 +233,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
         </main>
 
         <footer class="app-footer bg-white border-top text-muted text-center py-3 px-3 small mt-auto">
-            &copy; <?php echo date('Y'); ?> <strong>PT Adalah Pokoknya</strong>. Sistem Manajemen Inventory.
+            &copy; <?php echo date('Y'); ?> <strong>PT Pertamina</strong>. Sistem Manajemen Inventory.
         </footer>
     </div>
 </div>
