@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
     <title>Website Pertama Saya</title>
 </head>
 
@@ -25,7 +25,7 @@
 
                     <h1>Authorize</h1>
 
-                    <form action="../user_validation.php" method="post" id="loginForm">
+                    <form action="../app/controllers/AuthController.php" method="post" id="loginForm">
 
                         <label for="roleDropdown">
                             <b>Level Akses</b>
@@ -108,7 +108,7 @@
 
             <h3 class="mb-3">Registrasi Akun</h3>
 
-            <form action="../user_validation.php" method="post">
+            <form action="../app/controllers/AuthController.php" method="post">
                 <input type="hidden" name="action" value="register">
 
                 <div class="form-section-title">Data Diri</div>

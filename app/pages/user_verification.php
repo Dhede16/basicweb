@@ -14,7 +14,7 @@ if (!in_array((int) ($_SESSION['level'] ?? 0), [2, 3], true)) {
 }
 
 if (!isset($connect)) {
-    require_once __DIR__ . '/../../config/connect.php';
+    require_once __DIR__ . '/../../config/database.php';
 }
 
 if (empty($_SESSION['verification_csrf_token'])) {

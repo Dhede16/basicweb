@@ -1,7 +1,7 @@
 <?php
 
   session_start();
-  require_once __DIR__ . '/../config/connect.php';
+  require_once __DIR__ . '/../config/database.php';
 
   if (!isset($_SESSION['username'])) {
       header('Location: ../public/index.php?status=warning&msg=' . urlencode('Silakan login terlebih dahulu!'));

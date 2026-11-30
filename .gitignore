@@ -1,0 +1,29 @@
+# =============================================
+#  .gitignore — Sistem Inventory
+# =============================================
+
+# --- Konfigurasi sensitif ---
+config/database.php
+
+# --- Dependensi & vendor ---
+vendor/
+node_modules/
+
+# --- Upload pengguna (foto profil, dsb.) ---
+assets/images/uploads/
+
+# --- Log & cache ---
+*.log
+/tmp/
+
+# --- IDE & editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- PHP ---
+.env
+.env.*
