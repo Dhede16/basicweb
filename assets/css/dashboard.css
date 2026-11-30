@@ -11,6 +11,17 @@
   --text-muted: #64748b;
 }
 
+/* Sembunyikan scrollbar visual namun tetap bisa di-scroll */
+* {
+  scrollbar-width: none;
+}
+
+@supports not (scrollbar-width: none) {
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 body {
   background-color: var(--app-bg);
   color: var(--text-main);
@@ -21,6 +32,7 @@ body {
 .app-layout {
   display: flex;
   min-height: 100dvh;
+  overflow-x: clip;
 }
 
 /* Sidebar Desktop */
@@ -36,6 +48,67 @@ body {
   height: 100dvh;
   overflow-y: auto;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
+  transition: margin-inline-start 0.22s ease, visibility 0.22s ease;
+}
+
+.app-layout.sidebar-hidden .app-sidebar {
+  margin-inline-start: calc(var(--sidebar-width) * -1);
+  visibility: hidden;
+}
+
+/* Tombol panah di tengah tepi kanan sidebar desktop */
+.sidebar-edge-toggle {
+  position: fixed;
+  top: 50%;
+  inset-inline-start: var(--sidebar-width);
+  transform: translate(-50%, -50%);
+  z-index: 1030;
+  width: 28px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  color: var(--text-main);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: inset-inline-start 0.22s ease, transform 0.22s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-edge-toggle:hover {
+  background: var(--sidebar-active);
+  border-color: var(--sidebar-active);
+  color: #ffffff;
+}
+
+.sidebar-edge-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.sidebar-edge-toggle i {
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: transform 0.22s ease;
+}
+
+.app-layout.sidebar-hidden .sidebar-edge-toggle {
+  inset-inline-start: 0.45rem;
+  transform: translate(0, -50%);
+}
+
+.app-layout.sidebar-hidden .sidebar-edge-toggle i {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .sidebar-edge-toggle,
+  .sidebar-edge-toggle i {
+    transition: none;
+  }
 }
 
 .sidebar-brand {
@@ -339,6 +412,7 @@ dialog.app-dialog::backdrop {
 /* Print styles untuk Laporan */
 @media print {
   .app-sidebar,
+  .sidebar-edge-toggle,
   .app-topbar,
   .app-footer,
   .no-print {

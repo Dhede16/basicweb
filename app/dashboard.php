@@ -137,7 +137,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
 <body>
 <div class="app-layout">
     <!-- Sidebar Desktop -->
-    <aside class="app-sidebar desktop-only">
+    <aside class="app-sidebar desktop-only" id="desktopSidebar">
         <a href="dashboard.php" class="sidebar-brand">
             <div class="sidebar-brand-icon" aria-hidden="true">
                 <i class="bi bi-box-seam-fill"></i>
@@ -158,6 +158,11 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
             </div>
         </div>
     </aside>
+
+    <!-- Tombol Panah Hide/Unhide Sidebar Desktop -->
+    <button class="sidebar-edge-toggle d-none d-lg-inline-flex" type="button" id="toggleDesktopSidebar" aria-controls="desktopSidebar" aria-expanded="true" aria-label="Sembunyikan menu navigasi" title="Sembunyikan / Tampilkan Menu">
+        <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
 
     <!-- Offcanvas Sidebar Mobile -->
     <div class="offcanvas offcanvas-start text-bg-dark" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="background-color: #0f172a; width: 270px;">
@@ -250,6 +255,22 @@ document.addEventListener('DOMContentLoaded', () => {
             dialog.addEventListener('pointerup', (e) => {
                 if (pressedOutside && outside(e, dialog)) dialog.close();
             });
+        });
+    }
+
+    // Toggle hide/unhide sidebar desktop (default awal: unhide)
+    const appLayout = document.querySelector('.app-layout');
+    const toggleSidebarBtn = document.getElementById('toggleDesktopSidebar');
+    const desktopSidebar = document.getElementById('desktopSidebar');
+    if (appLayout && toggleSidebarBtn && desktopSidebar) {
+        toggleSidebarBtn.addEventListener('click', () => {
+            const isHidden = appLayout.classList.toggle('sidebar-hidden');
+            toggleSidebarBtn.setAttribute('aria-expanded', String(!isHidden));
+            toggleSidebarBtn.setAttribute(
+                'aria-label',
+                isHidden ? 'Tampilkan menu navigasi' : 'Sembunyikan menu navigasi'
+            );
+            desktopSidebar.inert = isHidden;
         });
     }
 
