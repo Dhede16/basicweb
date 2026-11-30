@@ -169,14 +169,6 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
         </a>
 
         <?php render_sidebar_nav($p, $level, $pendingCount); ?>
-
-        <div class="sidebar-user-card">
-            <img src="<?php echo e($get['foto']); ?>" alt="Foto <?php echo e($get['nama']); ?>">
-            <div class="min-w-0">
-                <div class="text-white fw-semibold small text-truncate"><?php echo e($get['nama']); ?></div>
-                <div class="text-secondary small" style="font-size: 0.72rem;"><?php echo e(level_label($level)); ?></div>
-            </div>
-        </div>
     </aside>
 
     <!-- Tombol Panah Hide/Unhide Sidebar Desktop -->
