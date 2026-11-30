@@ -186,3 +186,9 @@ Setelah import database, tambahkan akun admin secara manual melalui phpMyAdmin k
 ## 📄 Lisensi
 
 Proyek ini dibuat untuk keperluan pembelajaran. Seluruh hak cipta © 2026 **Dhede Febrian Purnawiranto**.
+
+
+
+## Database Level 
+2 = Admin
+1 = User
