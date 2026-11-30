@@ -64,9 +64,28 @@ $allowedPages = [
 
 $pageTitle = $allowedPages[$p] ?? 'Halaman Tidak Ditemukan';
 
+$csrfToken = csrf_token();
+
+// Render halaman target lebih dulu agar header('Location: ...') pada handler POST
+// berjalan sebelum output HTML dimulai.
+ob_start();
+$pagesDir = __DIR__ . '/pages';
+if ($p === '') {
+    include __DIR__ . '/home.php';
+} elseif (array_key_exists($p, $allowedPages) && preg_match('/^[a-zA-Z0-9_]+$/', $p) && file_exists($pagesDir . '/' . $p . '.php')) {
+    include $pagesDir . '/' . $p . '.php';
+} else {
+    echo '<div class="app-card p-4 text-center">';
+    echo '<i class="bi bi-exclamation-triangle fs-1 text-warning"></i>';
+    echo '<h2 class="h5 mt-2">Halaman Tidak Ditemukan</h2>';
+    echo '<p class="text-muted">Halaman yang Anda minta tidak tersedia.</p>';
+    echo '<a href="dashboard.php" class="btn btn-primary btn-sm">Kembali ke Dashboard</a>';
+    echo '</div>';
+}
+$pageContent = ob_get_clean();
+
 // Tangkap flash message jika ada
 $flash = get_flash();
-$csrfToken = csrf_token();
 
 // Helper render menu sidebar (dipakai di desktop & offcanvas mobile)
 function render_sidebar_nav(string $currentPage, int $level, int $pendingCount): void
@@ -217,21 +236,7 @@ function render_sidebar_nav(string $currentPage, int $level, int $pendingCount):
                 </div>
             <?php endif; ?>
 
-            <?php
-            $pagesDir = __DIR__ . '/pages';
-            if ($p === '') {
-                include __DIR__ . '/home.php';
-            } elseif (array_key_exists($p, $allowedPages) && preg_match('/^[a-zA-Z0-9_]+$/', $p) && file_exists($pagesDir . '/' . $p . '.php')) {
-                include $pagesDir . '/' . $p . '.php';
-            } else {
-                echo '<div class="app-card p-4 text-center">';
-                echo '<i class="bi bi-exclamation-triangle fs-1 text-warning"></i>';
-                echo '<h2 class="h5 mt-2">Halaman Tidak Ditemukan</h2>';
-                echo '<p class="text-muted">Halaman yang Anda minta tidak tersedia.</p>';
-                echo '<a href="dashboard.php" class="btn btn-primary btn-sm">Kembali ke Dashboard</a>';
-                echo '</div>';
-            }
-            ?>
+            <?php echo $pageContent; ?>
         </main>
 
         <footer class="app-footer bg-white border-top text-muted text-center py-3 px-3 small mt-auto">
