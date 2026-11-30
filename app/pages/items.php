@@ -81,6 +81,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Filter & Search
 $q          = trim($_GET['q'] ?? '');
 $kategoriF  = filter_input(INPUT_GET, 'kategori', FILTER_VALIDATE_INT) ?: 0;
+$supplierF  = filter_input(INPUT_GET, 'supplier', FILTER_VALIDATE_INT) ?: 0;
+
+$statusConditions = [
+    'aman'    => 'b.stok > b.stok_minimum',
+    'menipis' => 'b.stok > 0 AND b.stok <= b.stok_minimum',
+    'habis'   => 'b.stok <= 0',
+];
+$statusRaw = trim($_GET['status'] ?? '');
+$statusF   = array_key_exists($statusRaw, $statusConditions) ? $statusRaw : '';
+
+$priceOps = [
+    'lte' => '<=',
+    'gte' => '>=',
+    'lt'  => '<',
+    'gt'  => '>',
+    'eq'  => '=',
+];
+$hargaBeliOp  = array_key_exists($_GET['harga_beli_op'] ?? '', $priceOps) ? $_GET['harga_beli_op'] : 'lte';
+$hargaJualOp  = array_key_exists($_GET['harga_jual_op'] ?? '', $priceOps) ? $_GET['harga_jual_op'] : 'lte';
+$hargaBeliRaw = trim($_GET['harga_beli'] ?? '');
+$hargaJualRaw = trim($_GET['harga_jual'] ?? '');
+$hargaBeliVal = ($hargaBeliRaw !== '' && is_numeric($hargaBeliRaw) && (float) $hargaBeliRaw >= 0) ? (float) $hargaBeliRaw : null;
+$hargaJualVal = ($hargaJualRaw !== '' && is_numeric($hargaJualRaw) && (float) $hargaJualRaw >= 0) ? (float) $hargaJualRaw : null;
 
 $sql = 'SELECT b.*, k.nama_kategori, s.nama_supplier
         FROM `barang` b
@@ -103,7 +126,27 @@ if ($kategoriF > 0) {
     $params[] = $kategoriF;
     $types   .= 'i';
 }
+if ($supplierF > 0) {
+    $sql .= ' AND b.supplier_id = ?';
+    $params[] = $supplierF;
+    $types   .= 'i';
+}
+if ($statusF !== '') {
+    $sql .= ' AND ' . $statusConditions[$statusF];
+}
+if ($hargaBeliVal !== null) {
+    $sql .= ' AND b.harga_beli ' . $priceOps[$hargaBeliOp] . ' ?';
+    $params[] = $hargaBeliVal;
+    $types   .= 'd';
+}
+if ($hargaJualVal !== null) {
+    $sql .= ' AND b.harga_jual ' . $priceOps[$hargaJualOp] . ' ?';
+    $params[] = $hargaJualVal;
+    $types   .= 'd';
+}
 $sql .= ' ORDER BY b.id DESC';
+
+$hasFilter = $q !== '' || $kategoriF > 0 || $supplierF > 0 || $statusF !== '' || $hargaBeliVal !== null || $hargaJualVal !== null;
 
 $stmt = $connect->prepare($sql);
 if (!empty($params)) {
@@ -134,11 +177,11 @@ $suppliers  = $connect->query('SELECT id, nama_supplier FROM `supplier` ORDER BY
     <search>
         <form method="get" action="dashboard.php" class="row g-2 align-items-end">
             <input type="hidden" name="p" value="items">
-            <div class="col-12 col-md-5">
+            <div class="col-12 col-md-3">
                 <label for="search-q" class="form-label small fw-semibold mb-1">Cari Barang</label>
                 <input type="search" id="search-q" name="q" class="form-control" placeholder="Kode, nama barang, atau rak..." value="<?php echo e($q); ?>">
             </div>
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-sm-4 col-md-3">
                 <label for="filter-kat" class="form-label small fw-semibold mb-1">Kategori</label>
                 <select id="filter-kat" name="kategori" class="form-select">
                     <option value="0">Semua Kategori</option>
@@ -149,11 +192,73 @@ $suppliers  = $connect->query('SELECT id, nama_supplier FROM `supplier` ORDER BY
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="col-12 col-md-3 d-flex gap-2">
+            <div class="col-12 col-sm-4 col-md-3">
+                <label for="filter-sup" class="form-label small fw-semibold mb-1">Supplier</label>
+                <select id="filter-sup" name="supplier" class="form-select">
+                    <option value="0">Semua Supplier</option>
+                    <?php foreach ($suppliers as $sup): ?>
+                        <option value="<?php echo (int) $sup['id']; ?>" <?php echo $supplierF === (int) $sup['id'] ? 'selected' : ''; ?>>
+                            <?php echo e($sup['nama_supplier']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-12 col-sm-4 col-md-3">
+                <label for="filter-status" class="form-label small fw-semibold mb-1">Status</label>
+                <select id="filter-status" name="status" class="form-select">
+                    <option value="">Semua Status</option>
+                    <option value="aman" <?php echo $statusF === 'aman' ? 'selected' : ''; ?>>Aman</option>
+                    <option value="menipis" <?php echo $statusF === 'menipis' ? 'selected' : ''; ?>>Menipis</option>
+                    <option value="habis" <?php echo $statusF === 'habis' ? 'selected' : ''; ?>>Habis</option>
+                </select>
+            </div>
+            <?php
+            $priceFilterFields = [
+                [
+                    'id'     => 'filter-harga-beli',
+                    'label'  => 'Harga Beli',
+                    'opName' => 'harga_beli_op',
+                    'opVal'  => $hargaBeliOp,
+                    'name'   => 'harga_beli',
+                    'val'    => $hargaBeliRaw,
+                ],
+                [
+                    'id'     => 'filter-harga-jual',
+                    'label'  => 'Harga Jual',
+                    'opName' => 'harga_jual_op',
+                    'opVal'  => $hargaJualOp,
+                    'name'   => 'harga_jual',
+                    'val'    => $hargaJualRaw,
+                ],
+            ];
+            $opLabels = [
+                'lte' => '≤ Kurang / Sama',
+                'gte' => '≥ Lebih / Sama',
+                'lt'  => '< Kurang dari',
+                'gt'  => '> Lebih dari',
+                'eq'  => '= Sama dengan',
+            ];
+            foreach ($priceFilterFields as $pf):
+            ?>
+                <div class="col-12 col-md-4">
+                    <label for="<?php echo e($pf['id']); ?>" class="form-label small fw-semibold mb-1"><?php echo e($pf['label']); ?></label>
+                    <div class="input-group">
+                        <select name="<?php echo e($pf['opName']); ?>" class="form-select" style="max-width: 155px;" aria-label="Operator <?php echo e($pf['label']); ?>">
+                            <?php foreach ($opLabels as $opKey => $opText): ?>
+                                <option value="<?php echo e($opKey); ?>" <?php echo $pf['opVal'] === $opKey ? 'selected' : ''; ?>>
+                                    <?php echo e($opText); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <input type="number" id="<?php echo e($pf['id']); ?>" name="<?php echo e($pf['name']); ?>" class="form-control" min="0" step="100" placeholder="Nominal (Rp)" value="<?php echo e($pf['val']); ?>">
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            <div class="col-12 col-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-dark flex-grow-1">
                     <i class="bi bi-search me-1"></i>Filter
                 </button>
-                <?php if ($q !== '' || $kategoriF > 0): ?>
+                <?php if ($hasFilter): ?>
                     <a href="dashboard.php?p=items" class="btn btn-outline-secondary">Reset</a>
                 <?php endif; ?>
             </div>
