@@ -63,8 +63,8 @@ body {
   inset-inline-start: var(--sidebar-width);
   transform: translate(-50%, -50%);
   z-index: 1030;
-  width: 28px;
-  height: 44px;
+  width: 18px;
+  height: 64px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
   background: #ffffff;
@@ -89,13 +89,13 @@ body {
 }
 
 .sidebar-edge-toggle i {
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   line-height: 1;
   transition: transform 0.22s ease;
 }
 
 .app-layout.sidebar-hidden .sidebar-edge-toggle {
-  inset-inline-start: 0.45rem;
+  inset-inline-start: 0.35rem;
   transform: translate(0, -50%);
 }
 
